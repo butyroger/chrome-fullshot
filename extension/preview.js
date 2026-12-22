@@ -1,6 +1,7 @@
 // 預覽與裁切。裁切框一律以「圖片實際像素」記錄，畫面縮放只影響顯示，不影響輸出。
 const MAX_HEIGHT = 60000; // 與 worker.js 一致
 const MAX_AREA = 200e6;
+const MIN_WIDTH = 320;    // 一眼看完時的最小顯示寬度，極長頁面才不會縮成一條線
 const EDGE = 48;          // 拖曳到離邊緣這麼近時自動捲動
 
 const $ = id => document.getElementById(id);
@@ -9,7 +10,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const id = location.hash.slice(1);
 
 const tiles = [];         // { blob, img, y, width, height }
-let W = 0, H = 0, name = '', scale = 1, whole = false;
+let W = 0, H = 0, name = '', scale = 1, whole = true;
 let crop = null;          // { x, y, w, h }；null 代表整頁
 let drag = null, working = false;
 
@@ -55,7 +56,7 @@ function layout() {
   if (!W) return;
   const room = main.clientWidth - 40;
   scale = Math.min(1 / devicePixelRatio, room / W);
-  if (whole) scale = Math.max(Math.min(scale, (main.clientHeight - 40) / H), Math.min(scale, 80 / W));
+  if (whole) scale = Math.max(Math.min(scale, (main.clientHeight - 40) / H), Math.min(scale, MIN_WIDTH / W));
   stage.style.width = `${W * scale}px`;
   stage.style.height = `${H * scale}px`;
   for (const t of tiles) {

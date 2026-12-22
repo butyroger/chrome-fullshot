@@ -12,7 +12,7 @@ button:disabled { opacity: .45; cursor: default; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 button.primary:hover:enabled { background: #0b5548; }
-main { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
+main { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; padding: 20px; }
 #stage { position: relative; margin: 0 auto; overflow: hidden; background: #fff; cursor: crosshair; user-select: none; touch-action: none; }
 #tiles img { position: absolute; left: 0; width: 100%; pointer-events: none; }
 #shade i { position: absolute; background: rgb(0 0 0 / .5); pointer-events: none; }

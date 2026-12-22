@@ -44,6 +44,8 @@ async function shoot(crop) {
     };
   });
   await view.waitForFunction(() => !document.getElementById('save').disabled);
+  assert.equal(await view.locator('#view').textContent(), '放大看細節', '預設應縮到一眼看完');
+  assert.ok(await view.evaluate(() => { const m = document.querySelector('main'); return m.scrollWidth <= m.clientWidth; }), '不應出現水平捲軸');
   if (crop) {
     const box = await view.locator('#stage').boundingBox();
     await view.mouse.move(box.x + 20, box.y + 40);
