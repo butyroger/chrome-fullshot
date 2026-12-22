@@ -1,5 +1,5 @@
 #!/bin/bash
-# $2 = 實際安裝位置。開啟載入步驟頁；開不起來不算安裝失敗。
+# $2 = 實際安裝位置。在背景開啟載入步驟頁：開不起來或瀏覽器卡住都不能拖住安裝程式。
 PAGE="$2/install.html"
-open -a "Google Chrome" "$PAGE" 2>/dev/null || open "$PAGE" 2>/dev/null
+( open -a "Google Chrome" "$PAGE" || open "$PAGE" ) </dev/null >/dev/null 2>&1 &
 exit 0

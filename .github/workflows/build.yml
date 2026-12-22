@@ -67,6 +67,7 @@ jobs:
         with: { node-version: 22 }
       - run: bash packaging/mac/build.sh
       - name: 安裝
+        timeout-minutes: 3
         run: installer -pkg dist/*-mac.pkg -target CurrentUserHomeDirectory
       - working-directory: test
         run: npm install && npx playwright install chromium && node smoke.mjs "$HOME/Library/Application Support/FullShot" && node upgrade.mjs "$HOME/Library/Application Support/FullShot"
