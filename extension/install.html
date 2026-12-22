@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>整頁截圖：最後一步</title>
+<link rel="icon" href="icons/32.png">
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#c3cac7, #3b4341); }
+  body { max-width: 660px; margin: 48px auto; padding: 0 20px; font: 16px/1.7 system-ui, "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; }
+  h1 { font-size: 26px; line-height: 1.3; margin: 0 0 8px; }
+  li { margin: 22px 0; padding-left: 6px; }
+  .copy { display: flex; gap: 8px; margin-top: 8px; }
+  code { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; font-size: 14px; }
+  button { padding: 8px 16px; border: 0; border-radius: 6px; background: #0f6b5c; color: #fff; font: inherit; white-space: nowrap; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #19b394; outline-offset: 2px; }
+  kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 14px; }
+  aside { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
+</style>
+<h1>檔案已安裝，還要在 Chrome 載入一次</h1>
+<p>Chrome 規定這一步必須由你親自操作。每個 Chrome 設定檔做一次，以後更新不用重做。</p>
+<ol>
+  <li>複製這個網址，貼到 Chrome 網址列後按 Enter。
+    <div class="copy"><code id="url">chrome://extensions</code><button data-copy="url">複製</button></div></li>
+  <li>打開右上角的「開發人員模式」。</li>
+  <li>複製下面的資料夾位置，再按「載入未封裝項目」。
+    <div class="copy"><code id="path"></code><button data-copy="path">複製</button></div>
+    <span id="how"></span></li>
+  <li>點工具列的拼圖圖示，把「整頁截圖」釘選起來。</li>
+</ol>
+<p>完成後，在任何網頁按 <kbd id="hotkey">Alt+Shift+X</kbd> 或工具列圖示就能截圖。</p>
+<aside>按快捷鍵沒反應時，可能被其他擴充功能占用，請到 <code>chrome://extensions/shortcuts</code> 重新指定。<br>如果之前從別的資料夾載入過「整頁截圖」，請移除舊的那一個。</aside>
+<script src="install.js"></script>
+</html>

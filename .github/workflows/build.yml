@@ -1,0 +1,88 @@
+name: 打包與測試
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+      - run: bash packaging/linux/build.sh
+      - run: makensis -V2 -DVERSION="$(sh packaging/version.sh)" packaging/windows/installer.nsi
+      - name: 安裝
+        run: sh dist/*-linux.run --no-open && sh dist/*-linux.run --no-open
+      - working-directory: test
+        run: npm install && npx playwright install --with-deps chromium && node smoke.mjs ~/.local/share/fullshot && node upgrade.mjs ~/.local/share/fullshot
+      - name: 移除
+        run: sh dist/*-linux.run --uninstall && test ! -e ~/.local/share/fullshot
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-windows, path: dist/, if-no-files-found: error }
+
+  windows:
+    needs: linux
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: linux-windows, path: dist }
+      - name: 安裝
+        run: |
+          $exe = (Get-Item dist\*-windows.exe).FullName
+          $p = Start-Process $exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode) { throw "exit $($p.ExitCode)" }
+          Get-ChildItem "$env:LOCALAPPDATA\FullShot"
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\FullShot | Select-Object DisplayName, DisplayVersion
+      - working-directory: test
+        run: |
+          npm install
+          npx playwright install chromium
+          node smoke.mjs "$env:LOCALAPPDATA\FullShot"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node upgrade.mjs "$env:LOCALAPPDATA\FullShot"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: 移除
+        run: |
+          Start-Process "$env:LOCALAPPDATA\FullShot\uninstall.exe" -ArgumentList '/S' -Wait
+          for ($i = 0; $i -lt 20 -and (Test-Path "$env:LOCALAPPDATA\FullShot"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$env:LOCALAPPDATA\FullShot") { throw '未移除乾淨' }
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash packaging/mac/build.sh
+      - name: 安裝
+        run: installer -pkg dist/*-mac.pkg -target CurrentUserHomeDirectory
+      - working-directory: test
+        run: npm install && npx playwright install chromium && node smoke.mjs "$HOME/Library/Application Support/FullShot" && node upgrade.mjs "$HOME/Library/Application Support/FullShot"
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: dist/, if-no-files-found: error }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, mac]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: 版本號要一致
+        run: test "v$(sh packaging/version.sh)" = "$GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "整頁截圖 $GITHUB_REF_NAME" --notes "安裝方式見 README。"
+        env: { GH_TOKEN: '${{ github.token }}' }

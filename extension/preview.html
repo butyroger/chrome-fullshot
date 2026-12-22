@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>裁切截圖</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="preview.css">
+<header>
+  <p id="hint" role="status">載入截圖中</p>
+  <span id="size"></span>
+  <button id="view" type="button">縮到一眼看完</button>
+  <button id="clear" type="button" disabled>取消裁切</button>
+  <button id="copy" type="button" disabled>只複製</button>
+  <button id="save" type="button" class="primary" disabled>存檔並複製</button>
+</header>
+<main>
+  <div id="stage">
+    <div id="tiles"></div>
+    <div id="shade" hidden><i></i><i></i><i></i><i></i></div>
+    <div id="box" hidden>
+      <b data-h="nw"></b><b data-h="n"></b><b data-h="ne"></b><b data-h="e"></b>
+      <b data-h="se"></b><b data-h="s"></b><b data-h="sw"></b><b data-h="w"></b>
+    </div>
+  </div>
+</main>
+<script src="preview.js"></script>
+</html>
