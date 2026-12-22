@@ -10,6 +10,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const id = location.hash.slice(1);
 
 const tiles = [];         // { blob, img, y, width, height }
+let cut = false;          // 內層捲動的內容太長，沒有截完
 let W = 0, H = 0, name = '', scale = 1, whole = true;
 let crop = null;          // { x, y, w, h }；null 代表整頁
 let drag = null, working = false;
@@ -19,7 +20,7 @@ const port = chrome.runtime.connect({ name: 'preview' });
 let loading = Promise.resolve();
 port.onMessage.addListener(m => {
   if (m.type === 'gone') return say('這張截圖已經不在了，請回到原網頁重新截圖。', true);
-  loading = loading.then(() => (m.type === 'tile' ? addTile(m.data) : ready(m.name)))
+  loading = loading.then(() => (m.type === 'tile' ? addTile(m.data) : ready(m)))
     .catch(e => say(`載入失敗：${e.message}`, true));
 });
 port.postMessage({ type: 'get', id });
@@ -37,10 +38,11 @@ async function addTile(data) {
   $('tiles').append(img);
 }
 
-function ready(fileName) {
+function ready(m) {
   port.postMessage({ type: 'received', id });
   port.disconnect();
-  name = fileName;
+  name = m.name;
+  cut = m.cut;
   $('save').disabled = $('copy').disabled = false;
   layout();
   render();
@@ -70,7 +72,7 @@ function render() {
   $('clear').disabled = !crop;
   const { x, y, w, h } = crop || { x: 0, y: 0, w: W, h: H };
   $('size').textContent = `${w} × ${h}`;
-  if (!working) say(crop ? '拖曳邊角可調整，拖曳框內可移動。按 Enter 存檔。' : '在圖上拖曳拉出要保留的範圍；不拉就存整頁。');
+  if (!working) say(crop ? '拖曳邊角可調整，拖曳框內可移動。按 Enter 存檔，按 Esc 取消裁切。' : `${cut ? '內容太長，只截到上面這一段。' : ''}在圖上拖曳拉出要保留的範圍；不拉就存整頁。按 Esc 放棄。`);
   if (!crop) return;
   const put = (el, l, t, wd, ht) => {
     Object.assign(el.style, { left: `${l * scale}px`, top: `${t * scale}px`, width: `${wd * scale}px`, height: `${ht * scale}px` });
@@ -194,7 +196,7 @@ async function finish(save) {
     say(/USER_CANCELED/.test(e.message) ? '已取消存檔。' : `存檔失敗：${e.message}`, true);
   }
   working = false;
-  $('view').disabled = $('copy').disabled = $('save').disabled = false;
+  $('discard').disabled = $('view').disabled = $('copy').disabled = $('save').disabled = false;
   $('clear').disabled = !crop;
 }
 
@@ -217,6 +219,7 @@ async function download(blob, filename) {
 $('save').onclick = () => finish(true);
 $('copy').onclick = () => finish(false);
 $('clear').onclick = clearCrop;
+$('discard').onclick = () => window.close();
 $('view').onclick = () => {
   whole = !whole;
   $('view').textContent = whole ? '放大看細節' : '縮到一眼看完';

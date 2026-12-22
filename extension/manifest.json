@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "整頁截圖",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmngC5kZTLjRjTH4F0Aidqnz2sGEajhkku9zhwYFok6QW1W/4NC7Kt8JLp1EXpZjpC17AgQlifb3Yh4yiFyJjTIt3F9Y41dnywPhY7IKM/ZUW99xkBoehZMRu5fs4Z1sCnPOrofBYR4e4KmLA3FucUEEsH6JNzY0K6wV/COWdotr35AfoXW0tXhuaT6NDFx5tx1dkvpLiNXQyLwrIMbTAH7rHGmMSugoHAk4h9BI7HldnFDbRooLglCf1o2lP/ULE0qtwoJgO6NnQeRVx1quL4j+BQV4Totg+7OwWf7QEp+GN1HoS48KYoW0tbiA4Uip+dqXaFqlBo+JFrgCm7zOn/QIDAQAB",
   "description": "一鍵截取整個網頁，預覽並裁切後存成 PNG、複製到剪貼簿。",
   "minimum_chrome_version": "118",
